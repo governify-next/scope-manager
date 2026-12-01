@@ -251,6 +251,38 @@ paths:
                 '500':
                     $ref: '#/components/responses/InternalError'
 
+    /api/v1/organizations/id/{orgId}:
+        parameters:
+            - $ref: '#/components/parameters/orgId'
+        get:
+            tags:
+                - Organizations
+            summary: Get an organization by id
+            operationId: getOrganizationById
+            security:
+                - BearerAuth: []
+            description: |
+                Returns the organization identified by its id.
+                Requires an authenticated user that is either a member of the organization
+                or has system SUPERADMIN role, or a service token.
+            responses:
+                '200':
+                    description: Organization found
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/OrganizationResponse'
+                '400':
+                    $ref: '#/components/responses/ValidationError'
+                '401':
+                    $ref: '#/components/responses/Unauthorized'
+                '403':
+                    $ref: '#/components/responses/Forbidden'
+                '404':
+                    $ref: '#/components/responses/OrganizationNotFound'
+                '500':
+                    $ref: '#/components/responses/InternalError'
+
     /api/v1/organizations/{orgName}:
         parameters:
             - $ref: '#/components/parameters/orgName'
@@ -259,9 +291,12 @@ paths:
                 - Organizations
             summary: Get an organization by name
             operationId: getOrganizationByName
+            deprecated: true
             security:
                 - BearerAuth: []
             description: |
+                **Deprecated:** marked for removal. Use `GET /api/v1/organizations/id/{orgId}`.
+
                 Returns the full organization identified by its unique name,
                 including its roles, scope fields, agreement fields and members count.
                 Requires an authenticated user that is either a member of the organization
@@ -1557,6 +1592,15 @@ components:
 
     # ── Parameters ────────────────────────────────
     parameters:
+        orgId:
+            name: orgId
+            in: path
+            required: true
+            description: Id of the organization
+            schema:
+                type: string
+                pattern: '^[a-f0-9]{24}$'
+            example: 665a1b2c3d4e5f6a7b8c9d0e
         orgName:
             name: orgName
             in: path

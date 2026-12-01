@@ -23,6 +23,17 @@ export async function getOrganizationOrFail(orgName: string): Promise<IOrganizat
     return org;
 }
 
+export async function getOrganizationByIdOrFail(orgId: string): Promise<IOrganization> {
+    const org = await organizationService.getOrganizationById(orgId);
+    if (!org) throw new NotFoundError(`Organization with id '${orgId}' not found`);
+    return org;
+}
+
+export const getRequestOrganizationOrFail = (req: Request) =>
+    req.params.orgId
+        ? getOrganizationByIdOrFail(req.params.orgId)
+        : getOrganizationOrFail(req.params.orgName);
+
 const nameValidation = (field: string) =>
     body(field)
         .exists({ checkNull: true })
@@ -135,7 +146,7 @@ export const validateField = [
 
 export const existingOrganization = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        await getOrganizationOrFail(req.params.orgName);
+        await getRequestOrganizationOrFail(req);
         next();
     } catch (err) {
         next(err);

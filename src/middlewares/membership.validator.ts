@@ -7,7 +7,7 @@ import {
     DuplicateKeyError,
 } from '../utils/customErrors.js';
 import { findMembership } from '../services/membership.service.js';
-import { getOrganizationOrFail } from './organization.validator.js';
+import { getOrganizationOrFail, getRequestOrganizationOrFail } from './organization.validator.js';
 import Membership from '../models/membership.model.js';
 import * as authenticatorIntegration from '../integrations/authenticator.integration.js';
 import type { ExpandMode } from '../types/membership.types.js';
@@ -55,7 +55,7 @@ export const existingMembership = (shouldExist: boolean, source: 'body' | 'param
 export const hasOrgMembership = async (req: Request, res: Response, next: NextFunction) => {
     const userId = req.userAuth?.userId;
     try {
-        const organization = await getOrganizationOrFail(req.params.orgName);
+        const organization = await getRequestOrganizationOrFail(req);
 
         const membership = await findMembership(organization._id, new Types.ObjectId(userId));
         if (!membership)

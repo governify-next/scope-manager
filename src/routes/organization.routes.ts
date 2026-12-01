@@ -56,6 +56,13 @@ organizationRoutes.post(
     organizationController.searchOrganizations,
 );
 organizationRoutes.get(
+    '/organizations/id/:orgId',
+    anyOf(checkUserAuthentication, checkServiceAuthentication),
+    existingOrganization,
+    anyOf(hasOrgMembership, hasSystemRole(SystemRole.SUPERADMIN), isService),
+    organizationController.getOrganizationById,
+);
+organizationRoutes.get(
     '/organizations/:orgName',
     anyOf(checkUserAuthentication, checkServiceAuthentication),
     existingOrganization,
