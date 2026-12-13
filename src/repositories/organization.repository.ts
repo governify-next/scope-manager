@@ -68,7 +68,7 @@ export const searchOrganizations = async (
     return { organizations, totalItems };
 };
 
-export const getOrganizationById = async (organizationId: Types.ObjectId) => {
+export const getOrganizationById = async (organizationId: Types.ObjectId | string) => {
     return await Organization.findById(organizationId);
 };
 

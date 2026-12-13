@@ -63,6 +63,17 @@ export const getOrganizationByName = async (req: Request, res: Response, next: N
     }
 };
 
+export const getOrganizationById = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const organization = await organizationService.getOrganizationByIdWithCounts(
+            new Types.ObjectId(req.params.orgId),
+        );
+        return sendSuccess(res, { data: organization });
+    } catch (err) {
+        next(err);
+    }
+};
+
 export const updateOrganization = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const organization = await organizationService.updateOrganization(

@@ -115,8 +115,16 @@ export const searchOrganizations = async (
     };
 };
 
-export const getOrganizationById = async (organizationId: Types.ObjectId) => {
+export const getOrganizationById = async (organizationId: Types.ObjectId | string) => {
     return await organizationRepository.getOrganizationById(organizationId);
+};
+
+export const getOrganizationByIdWithCounts = async (organizationId: Types.ObjectId) => {
+    const organization = await getOrganizationById(organizationId);
+    if (!organization) return organization;
+
+    const [organizationWithCounts] = await addCounts([organization]);
+    return organizationWithCounts;
 };
 
 export const updateOrganization = async (orgName: string, data: Partial<IOrganization>) => {
