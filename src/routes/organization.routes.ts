@@ -86,6 +86,13 @@ organizationRoutes.delete(
 );
 
 // Roles
+organizationRoutes.get(
+    '/organizations/:orgName/roles',
+    anyOf(checkUserAuthentication, checkServiceAuthentication),
+    existingOrganization,
+    anyOf(hasOrgMembership, hasSystemRole(SystemRole.SUPERADMIN), isService),
+    organizationController.getRoles,
+);
 organizationRoutes.post(
     '/organizations/:orgName/roles',
     checkUserAuthentication,

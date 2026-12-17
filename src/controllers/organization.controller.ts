@@ -95,6 +95,15 @@ export const deleteOrganization = async (req: Request, res: Response, next: Next
     }
 };
 
+export const getRoles = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const roles = await organizationService.getRoles(req.params.orgName);
+        return sendSuccess(res, { data: roles, message: 'Organization roles retrieved' });
+    } catch (err) {
+        next(err);
+    }
+};
+
 export const addRole = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const organization = await organizationService.addRole(req.params.orgName, req.body);

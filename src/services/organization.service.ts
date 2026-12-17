@@ -151,6 +151,16 @@ export const deleteOrganization = async (orgName: string) => {
     return await organizationRepository.deleteOrganization(orgName);
 };
 
+export const getRoles = async (orgName: string) => {
+    const organization = await getOrganizationByName(orgName);
+    const roleMemberCounts = await membershipService.countMembershipsByRoles([organization!._id]);
+
+    return organization!.toObject().roles.map((role) => ({
+        ...role,
+        members: roleMemberCounts.get(role._id!.toString()) ?? 0,
+    }));
+};
+
 export const addRole = async (orgName: string, role: IRole) => {
     return await organizationRepository.addRole(orgName, role);
 };
