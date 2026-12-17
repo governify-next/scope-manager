@@ -54,8 +54,19 @@ export const searchOrganizations = async (req: Request, res: Response, next: Nex
 
 export const getOrganizationByName = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const organization = await organizationService.getOrganizationByNameWithMembers(
+        const organization = await organizationService.getOrganizationByNameWithCounts(
             req.params.orgName,
+        );
+        return sendSuccess(res, { data: organization });
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const getOrganizationById = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const organization = await organizationService.getOrganizationByIdWithCounts(
+            new Types.ObjectId(req.params.orgId),
         );
         return sendSuccess(res, { data: organization });
     } catch (err) {
@@ -256,6 +267,18 @@ export const isCurrentUserOrganizationAdmin = async (
             req.userAuth!.systemRole,
         );
         return sendSuccess(res, { data: { isAdmin } });
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const getCurrentUserRoles = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const rolesId = await organizationService.getCurrentUserRoles(
+            req.params.orgName,
+            req.userAuth!.userId,
+        );
+        return sendSuccess(res, { data: { rolesId }, message: 'Current user roles retrieved' });
     } catch (err) {
         next(err);
     }

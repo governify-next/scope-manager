@@ -56,6 +56,13 @@ organizationRoutes.post(
     organizationController.searchOrganizations,
 );
 organizationRoutes.get(
+    '/organizations/id/:orgId',
+    anyOf(checkUserAuthentication, checkServiceAuthentication),
+    existingOrganization,
+    anyOf(hasOrgMembership, hasSystemRole(SystemRole.SUPERADMIN), isService),
+    organizationController.getOrganizationById,
+);
+organizationRoutes.get(
     '/organizations/:orgName',
     anyOf(checkUserAuthentication, checkServiceAuthentication),
     existingOrganization,
@@ -88,6 +95,13 @@ organizationRoutes.post(
     uniqueRole,
     maxRoles,
     organizationController.addRole,
+);
+organizationRoutes.get(
+    '/organizations/:orgName/roles/me',
+    checkUserAuthentication,
+    existingOrganization,
+    anyOf(hasOrgMembership, hasSystemRole(SystemRole.SUPERADMIN)),
+    organizationController.getCurrentUserRoles,
 );
 organizationRoutes.put(
     '/organizations/:orgName/roles/:roleName',

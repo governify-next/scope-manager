@@ -11,6 +11,7 @@ import * as membershipService from '../services/membership.service.js';
 import * as scopeService from './scope.service.js';
 import { Types } from 'mongoose';
 import * as authenticatorIntegration from '../integrations/authenticator.integration.js';
+import * as registryIntegration from '../integrations/registry.integration.js';
 import { createPagination } from '../utils/pagination.js';
 import { SystemRole } from '../types/systemRole.js';
 import { ForbiddenError } from '../utils/customErrors.js';
@@ -24,23 +25,37 @@ export const getOrganizationByName = async (orgName: string) => {
 
 const createToken = () => randomBytes(32).toString('base64url');
 
-const addMembersCount = async (organizations: IOrganization[]) => {
-    const memberCounts = await membershipService.countMembershipsByOrganizations(
-        organizations.map((organization) => organization._id as Types.ObjectId),
-    );
+const addCounts = async (organizations: IOrganization[]) => {
+    const organizationIds = organizations.map((organization) => organization._id as Types.ObjectId);
+    const [memberCounts, roleMemberCounts, scopeCounts, collectionCounts] = await Promise.all([
+        membershipService.countMembershipsByOrganizations(organizationIds),
+        membershipService.countMembershipsByRoles(organizationIds),
+        scopeService.countScopesByOrganizations(organizationIds),
+        scopeService.countAgreementCollectionsByOrganizations(organizationIds),
+    ]);
 
-    return organizations.map((organization) => ({
-        ...organization.toObject(),
-        members: memberCounts.get(organization._id.toString()) ?? 0,
-    }));
+    return organizations.map((organization) => {
+        const organizationId = organization._id.toString();
+        const organizationObject = organization.toObject<IOrganization>();
+        return {
+            ...organizationObject,
+            roles: organizationObject.roles.map((role) => ({
+                ...role,
+                members: roleMemberCounts.get(role._id!.toString()) ?? 0,
+            })),
+            members: memberCounts.get(organizationId) ?? 0,
+            scopes: scopeCounts.get(organizationId) ?? 0,
+            collections: collectionCounts.get(organizationId) ?? 0,
+        };
+    });
 };
 
-export const getOrganizationByNameWithMembers = async (orgName: string) => {
+export const getOrganizationByNameWithCounts = async (orgName: string) => {
     const organization = await getOrganizationByName(orgName);
     if (!organization) return organization;
 
-    const [organizationWithMembers] = await addMembersCount([organization]);
-    return organizationWithMembers;
+    const [organizationWithCounts] = await addCounts([organization]);
+    return organizationWithCounts;
 };
 
 export const createOrganization = async (data: Partial<IOrganization>, userId: Types.ObjectId) => {
@@ -68,7 +83,7 @@ export const getOrganizations = async (page: number, limit: number) => {
         limit,
     );
     return {
-        organizations: await addMembersCount(organizations),
+        organizations: await addCounts(organizations),
         pagination: createPagination(page, limit, totalItems),
     };
 };
@@ -95,13 +110,21 @@ export const searchOrganizations = async (
     );
 
     return {
-        organizations: await addMembersCount(organizations),
+        organizations: await addCounts(organizations),
         pagination: createPagination(page, limit, totalItems),
     };
 };
 
-export const getOrganizationById = async (organizationId: Types.ObjectId) => {
+export const getOrganizationById = async (organizationId: Types.ObjectId | string) => {
     return await organizationRepository.getOrganizationById(organizationId);
+};
+
+export const getOrganizationByIdWithCounts = async (organizationId: Types.ObjectId) => {
+    const organization = await getOrganizationById(organizationId);
+    if (!organization) return organization;
+
+    const [organizationWithCounts] = await addCounts([organization]);
+    return organizationWithCounts;
 };
 
 export const updateOrganization = async (orgName: string, data: Partial<IOrganization>) => {
@@ -142,6 +165,9 @@ export const deleteRole = async (orgName: string, roleName: string) => {
     const roleToDelete = org!.roles.find((r) => r.name === roleName);
     // Ask Membership to remove the role from the assignments
     await membershipService.removeRoleFromMemberships(roleToDelete!._id!); // ! tells Ts it is not null, now that the interface declares id?
+    await registryIntegration.removeRoleFromAgreementCollectionPermissions(
+        roleToDelete!._id!.toString(),
+    );
     // Delete the role from the organization
     return await organizationRepository.deleteRole(orgName, roleName);
 };
@@ -208,6 +234,16 @@ export const isOrganizationAdmin = async (orgName: string, userId: string, syste
     );
 
     return Boolean(membership);
+};
+
+export const getCurrentUserRoles = async (orgName: string, userId: string) => {
+    const organization = await getOrganizationByName(orgName);
+    const membership = await membershipService.findMembership(
+        organization!._id,
+        new Types.ObjectId(userId),
+    );
+
+    return membership?.rolesId ?? [];
 };
 
 export const replaceUserRoles = async (orgName: string, username: string, roleNames: string[]) => {

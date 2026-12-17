@@ -4,17 +4,7 @@ import type { ExpandMode } from '../types/membership.types.js';
 
 // Internal method for the cascade deletion of a role
 export const removeRoleFromMemberships = async (roleId: Types.ObjectId) => {
-    // bulk gives performance (runs both operations as one batch) and safety (no intermediate state)
-    return await Membership.bulkWrite([
-        {
-            // Remove the roleId from every rolesId array where it appears
-            updateMany: { filter: { rolesId: roleId }, update: { $pull: { rolesId: roleId } } },
-        },
-        {
-            // If a rolesId array is left orphan (empty), delete it
-            deleteMany: { filter: { rolesId: { $size: 0 } } },
-        },
-    ]);
+    return await Membership.updateMany({ rolesId: roleId }, { $pull: { rolesId: roleId } });
 };
 
 export const findMembership = async (orgId: Types.ObjectId, userId: Types.ObjectId) => {
@@ -88,5 +78,16 @@ export const countMembershipsByOrganizations = async (orgIds: Types.ObjectId[]) 
         { $match: { organizationId: { $in: orgIds } } },
         { $group: { _id: '$organizationId', members: { $sum: 1 } } },
         { $project: { _id: 0, organizationId: '$_id', members: 1 } },
+    ]);
+};
+
+export const countMembershipsByRoles = async (orgIds: Types.ObjectId[]) => {
+    if (orgIds.length === 0) return [];
+
+    return await Membership.aggregate<{ roleId: Types.ObjectId; members: number }>([
+        { $match: { organizationId: { $in: orgIds } } },
+        { $unwind: '$rolesId' },
+        { $group: { _id: '$rolesId', members: { $sum: 1 } } },
+        { $project: { _id: 0, roleId: '$_id', members: 1 } },
     ]);
 };

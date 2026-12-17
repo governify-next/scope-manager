@@ -68,7 +68,7 @@ export const searchOrganizations = async (
     return { organizations, totalItems };
 };
 
-export const getOrganizationById = async (organizationId: Types.ObjectId) => {
+export const getOrganizationById = async (organizationId: Types.ObjectId | string) => {
     return await Organization.findById(organizationId);
 };
 
@@ -116,6 +116,7 @@ export const updateRole = async (orgName: string, oldRoleName: string, data: IRo
             $set: {
                 'roles.$.name': data.name,
                 'roles.$.description': data.description,
+                'roles.$.color': data.color,
             },
         },
         { new: true },
