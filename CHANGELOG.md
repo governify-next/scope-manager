@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.4.0](https://github.com/governify-next/scope-manager/compare/v1.3.0...v1.4.0) (2026-12-17)
+
+
+### Features
+
+* add number of scopes to organizations ([dd19719](https://github.com/governify-next/scope-manager/commit/dd19719ed13a13d6d89bd7d637b3f9c9a1ccda43))
+* add number of scopes to organizations ([1000d9e](https://github.com/governify-next/scope-manager/commit/1000d9e0315b68bc464c398c15c0a5eacc2344e7))
+* **membership:** update role removal logic to retain members without roles ([dbd9120](https://github.com/governify-next/scope-manager/commit/dbd9120056a113bc43621a834a11d28f2ac86767))
+* **membership:** update role removal logic to retain members without… ([f8166a0](https://github.com/governify-next/scope-manager/commit/f8166a09bf4b9603b3f9ba6599f00f182942eed2))
+* new release ([85e2aef](https://github.com/governify-next/scope-manager/commit/85e2aef1972943c0f41bbd1ae3fb751314674117))
+* **organization:** add color attribute to roles ([d00d877](https://github.com/governify-next/scope-manager/commit/d00d877be649b402c564da617ce7274229c0ebf2))
+* **organization:** add endpoint to retrieve current user roles in organization ([1d549f4](https://github.com/governify-next/scope-manager/commit/1d549f48561c5892030227cb629fd484a2c97e66))
+* **organization:** add endpoint to retrieve organization by ID inste… ([eeb0e0a](https://github.com/governify-next/scope-manager/commit/eeb0e0a7d37919af8b852505847001b66be645ba))
+* **organization:** add endpoint to retrieve organization by ID instead of name ([b576a6b](https://github.com/governify-next/scope-manager/commit/b576a6bed01381a2a77248558fa61ae74456cb5d))
+* **organization:** add member count by role ([252119d](https://github.com/governify-next/scope-manager/commit/252119d3efc41d9acc4fbe0ed7bd8480d163677f))
+* **organization:** implement cascading role removal from agreement collection permissions ([bf81339](https://github.com/governify-next/scope-manager/commit/bf813396c416be6cb8ac38a0857943781fe16a97))
+* **organization:** integrate registry service for counting agreement collections ([00cfdf2](https://github.com/governify-next/scope-manager/commit/00cfdf25ccf54ad9d735d5592c912ef72db8984d))
+
+
+### Bug Fixes
+
+* ensure fetchServiceToken is awaited before starting the server ([4a4abb8](https://github.com/governify-next/scope-manager/commit/4a4abb8dba0181f9bb89a56d0892bfea6c5db3c0))
+* remove semicolon from MAX_ROLES_PER_ORGANIZATION in .env.example ([da3d9b6](https://github.com/governify-next/scope-manager/commit/da3d9b6623962231987fcf19cb8039146c1bb92c))
+* unify authentication scheme to BearerAuth across API endpoints ([da7eff5](https://github.com/governify-next/scope-manager/commit/da7eff53a3994abee6445659a21e2986d086fd36))
+
 ## [1.3.0](https://github.com/governify-next/scope-manager/compare/v1.2.0...v1.3.0) (2026-09-29)
 
 
